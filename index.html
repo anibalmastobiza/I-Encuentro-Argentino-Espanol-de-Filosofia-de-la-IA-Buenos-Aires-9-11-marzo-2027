@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medir y cartografiar la confianza en la inteligencia artificial sanitaria</title>
+<meta name="description" content="Proyecto CONFIIA. Astobiza y Ortega Lozano. Entre dos orillas, I Encuentro Argentino-Español de Filosofía de la Inteligencia Artificial, Buenos Aires, marzo de 2027.">
+<style>
+@font-face{font-family:"Red Hat Display";font-weight:400;src:url(assets/fonts/red-hat-display-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Display";font-weight:500;src:url(assets/fonts/red-hat-display-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Display";font-weight:600;src:url(assets/fonts/red-hat-display-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Display";font-weight:700;src:url(assets/fonts/red-hat-display-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Text";font-weight:400;src:url(assets/fonts/red-hat-text-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Text";font-weight:500;src:url(assets/fonts/red-hat-text-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Text";font-weight:600;src:url(assets/fonts/red-hat-text-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Red Hat Text";font-weight:700;src:url(assets/fonts/red-hat-text-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{
+  --paper:#ffffff; --panel:#f3f4f6; --ink:#1a1a1a; --soft:#5f6368; --line:#dcdfe3;
+  --granate:#d0312d; --granate-soft:#fdeceb; --teal:#2f6db5; --teal-soft:#e8f0fa; --gold:#e3b23c; --navy:#0f3d91; --green:#2e7d5b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"Red Hat Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;flex:none}
+.slide{position:absolute;inset:0;padding:46px 76px 60px;display:none;flex-direction:column}
+.slide.active{display:flex}
+h1{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:44px;line-height:1.14;margin:0;letter-spacing:-.5px}
+h2{font-family:"Red Hat Display",sans-serif;font-weight:500;font-size:33px;line-height:1.15;margin:0 0 18px;letter-spacing:-.3px;position:relative;padding-bottom:12px}
+h2::after{content:"";position:absolute;left:0;bottom:0;width:150px;height:4px;background:var(--granate)}
+.kicker{font-size:13.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--soft);font-weight:600;margin-bottom:8px}
+.lede{font-size:21px;color:#3c4043;font-weight:400;margin:0 0 14px;max-width:1060px;line-height:1.35}
+p{font-size:21px;line-height:1.42;margin:0 0 12px}
+.body{flex:1;display:flex;gap:34px;min-height:0;margin-top:10px;align-items:flex-start;padding-bottom:6px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.card.pink{background:var(--granate-soft);border-color:#f3c9c6}
+.card.blue{background:var(--teal-soft);border-color:#c9dbf2}
+.card p{font-size:18px;margin:0;line-height:1.38}
+.card h3{font-family:"Red Hat Display",sans-serif;font-size:19px;font-weight:600;margin:0 0 6px}
+.key{font-family:"Red Hat Display",sans-serif;font-size:26px;font-weight:500;color:var(--granate);line-height:1.25;margin-top:8px}
+.frag{opacity:0;transition:opacity .25s}.frag.on{opacity:1}
+b.r{color:var(--granate)} b.t{color:var(--teal)}
+.big{font-family:"Red Hat Display",sans-serif;font-size:56px;font-weight:500;line-height:1;color:var(--granate);letter-spacing:-1px}
+.big.teal{color:var(--teal)} .big.sm{font-size:42px}
+.unit{font-size:16.5px;color:var(--soft);margin-top:6px;line-height:1.3}
+.stats{display:flex;gap:16px}
+.stats .card{flex:1}
+.note{font-size:14px;color:var(--soft);line-height:1.35}
+.src{font-size:13px;color:var(--soft);line-height:1.35;margin-top:auto;padding-top:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--granate);color:#fff}
+.tag.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:7px;animation:pulse 1.4s infinite}
+.tag.sim{background:var(--ink);margin-left:8px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+button{font:inherit;cursor:pointer;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:10px 18px;font-size:18px;font-weight:500;transition:background .12s,transform .05s}
+button:hover{background:var(--panel)} button:active{transform:translateY(1px)}
+button.primary{background:var(--granate);border-color:var(--granate);color:#fff} button.primary:hover{background:#b02622}
+button.teal{background:var(--teal);border-color:var(--teal);color:#fff} button.teal:hover{background:#255a99}
+button.ghost{border-color:var(--line);color:var(--soft);font-size:15px;padding:7px 12px}
+button.ghost[aria-pressed=true],button.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--granate)}
+select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+ul.plain{list-style:none;margin:0;padding:0} ul.plain li{font-size:20px;line-height:1.38;padding:8px 0 8px 26px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:4px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+ul.plain.sm li{font-size:17.5px;padding:6px 0 6px 22px} ul.plain.sm li::before{top:15px}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+.legend{display:flex;gap:16px;font-size:14.5px;color:var(--soft);align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:6px}
+table.t{border-collapse:collapse;width:100%;font-size:17px} table.t th,table.t td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.33} table.t th{font-weight:600;color:var(--soft);font-size:13.5px;letter-spacing:.8px;text-transform:uppercase} table.t td:first-child{font-weight:600;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+/* title and end */
+#s-title,#s-end{background:#000;color:#fff;justify-content:center;padding:0 0 150px 84px}
+#s-title h1,#s-end h1{max-width:800px;color:#fff} #s-title .kicker,#s-end .kicker{color:#9aa0a6;max-width:760px;line-height:1.5}
+#s-title .rule,#s-end .rule{width:330px;height:4px;background:var(--gold);margin:20px 0 4px}
+#s-title canvas,#s-end canvas{position:absolute;right:0;top:0;width:500px;height:570px;opacity:.92}
+#s-title .sub{font-size:19px;color:#c9cdd2;max-width:720px;line-height:1.4;margin:12px 0 0}
+.authors{display:flex;gap:56px;margin-top:22px}
+.authors b{font-size:24px;font-weight:500;display:block} .authors span{font-size:17px;color:#c9cdd2}
+#s-title .logos,#s-end .logos{position:absolute;left:0;right:0;bottom:0;height:150px;margin:0;padding:0 84px;background:#fff;color:var(--ink)}
+#s-end .grant{position:absolute;left:84px;bottom:10px;font-size:13px;color:var(--soft);margin:0}
+.slide.sec{background:#000;color:#fff;justify-content:center} .slide.sec h1{font-weight:500;font-size:54px} .slide.sec .rule{width:150px;height:4px;background:var(--granate);margin:20px 0} .slide.sec p{color:#c9cdd2;font-size:25px;max-width:900px} .slide.sec .kicker{color:#9aa0a6}
+.logos{display:flex;align-items:center;gap:34px}
+.logos img{height:48px;width:auto} .logos .confiia{display:flex;align-items:center;gap:12px;font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:28px;letter-spacing:1px;margin-right:10px} .logos .confiia img{height:72px;border-radius:4px}
+.hint{position:absolute;right:28px;bottom:160px;font-size:13px;color:#9aa0a6}
+/* team */
+.team{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;margin-top:12px}
+.team figure{margin:0;text-align:center} .team img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid var(--line);display:block;margin:0 auto 6px}
+.team b{display:block;font-size:14.5px;font-weight:600;line-height:1.2} .team span{display:block;font-size:12.5px;color:var(--soft);line-height:1.2;margin-top:2px} .team em{font-style:normal;color:var(--granate);font-weight:600}
+.team .r3{grid-column:span 6;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 100px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{font-size:17px;padding:9px 15px;border-color:var(--line)}
+.pill{display:inline-block;font-size:16px;font-weight:600;padding:6px 14px;border-radius:99px;border:1.5px solid var(--ink);margin:0 8px 8px 0}
+/* demos */
+.frame{font-size:26px;line-height:1.35;font-weight:400;padding:20px 24px;border-left:5px solid var(--granate);background:var(--panel);border-radius:0 6px 6px 0}
+.scale{display:flex;gap:8px;margin-top:8px} .scale button{flex:1;padding:12px 0;font-size:19px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{text-align:left;padding:14px 16px;font-size:19px;line-height:1.25} .opts button small{display:block;font-size:13.5px;color:var(--soft);font-weight:400;margin-top:3px} .opts button.on small{color:#c9cdd2}
+.steps{display:flex;gap:6px;margin-bottom:10px} .steps i{flex:1;height:6px;border-radius:3px;background:var(--line)} .steps i.done{background:var(--ink)} .steps i.cur{background:var(--granate)}
+.msg{font-size:19px;min-height:52px;line-height:1.32}
+.pipe{display:flex;flex-direction:column;gap:7px}
+.pipe div{display:flex;gap:12px;align-items:baseline;font-size:17.5px;line-height:1.3;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.pipe div b{font-family:"Red Hat Display",sans-serif;color:var(--granate);font-size:19px;min-width:20px}
+#umCv{width:680px;height:432px;border:2px solid var(--line);border-radius:4px;background:#fff;display:block;cursor:crosshair}
+.ctl label{display:block;font-size:14px;color:var(--soft);margin-bottom:2px}
+.ctl b{color:var(--ink)}
+.refs{columns:2;column-gap:36px;font-size:12.2px;line-height:1.36;color:#3c4043}
+.refs p{font-size:inherit;line-height:inherit;margin:0 0 6px;break-inside:avoid;padding-left:14px;text-indent:-14px}
+/* chrome */
+#bar{position:absolute;left:0;right:0;bottom:0;height:38px;display:flex;align-items:center;gap:14px;padding:0 20px 0 76px;font-size:13px;color:var(--soft);z-index:5}
+#bar .sp{flex:1} #bar button{border:0;background:transparent;font-size:20px;padding:2px 10px;color:var(--soft)} #bar button:hover{color:var(--ink);background:transparent}
+#prog{position:absolute;left:0;bottom:0;height:3px;background:var(--granate);transition:width .25s;z-index:6}
+@media print{html,body{overflow:visible;background:#fff}#viewport{position:static;display:block}#stage{transform:none!important;box-shadow:none;height:auto}.slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always}.frag{opacity:1!important}#bar,#prog,.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 portada -->
+<section class="slide" id="s-title">
+  <canvas width="500" height="570" aria-hidden="true"></canvas>
+  <div class="kicker">«Entre dos orillas» · I Encuentro Argentino-Español de Filosofía de la Inteligencia Artificial<br>Buenos Aires, 9, 10 y 11 de marzo de 2027 · CONICET y SADAF</div>
+  <h1>Medir y cartografiar la confianza en la inteligencia artificial sanitaria</h1>
+  <div class="rule"></div>
+  <p class="sub">Lo que hemos hecho en el proyecto CONFIIA y lo que viene, una escala psicométrica para profesionales sanitarios y pacientes y un mapa UMAP de sus dimensiones</p>
+  <div class="authors">
+    <div><b>Aníbal Astobiza</b><span>Universidad de Granada</span></div>
+    <div><b>Ramón Ortega Lozano</b><span>Universidad Pontificia Comillas</span></div>
+  </div>
+  <div class="logos">
+    <div class="confiia"><img src="assets/logo-confiia.png" alt="Emblema de CONFIIA">CONFIIA</div>
+    <img src="assets/logo-miciu.png" alt="Gobierno de España. Ministerio de Ciencia, Innovación y Universidades">
+    <img src="assets/logo-aei.png" alt="Agencia Estatal de Investigación" style="height:56px">
+    <img src="assets/logo-eu.jpg" alt="Cofinanciado por la Unión Europea">
+  </div>
+  <div class="hint">Flechas del teclado para avanzar · F para pantalla completa</div>
+</section>
+
+<!-- 2 equipo -->
+<section class="slide" id="s-team">
+  <h2>El equipo CONFIIA</h2>
+  <div class="team" id="team"></div>
+</section>
+
+<!-- 3 contexto A -->
+<section class="slide">
+  <div class="kicker">Contexto · 1 de 5</div>
+  <h2>La IA clínica ya está en la consulta y la evidencia llega después</h2>
+  <p class="lede">Partimos del diagnóstico del informe <i>The State of Clinical AI (2026)</i> de la red ARISE, de Stanford y Harvard, que Peter Brodeur y Liam McCoy presentaron en enero de 2026.</p>
+  <div class="body">
+    <div class="col" style="gap:14px">
+      <div class="stats">
+        <div class="card pink"><div class="big">&gt; 1.200</div><div class="unit">herramientas con IA autorizadas por la FDA</div></div>
+        <div class="card"><div class="big teal">5 %</div><div class="unit">de más de 500 estudios revisados usó datos de pacientes reales</div></div>
+      </div>
+      <div class="card frag"><p>Cerca de la mitad de esos estudios evaluó los modelos con preguntas de examen. Pocos midieron incertidumbre o equidad.</p></div>
+      <div class="card frag"><p>Menos de la mitad de los resúmenes de dispositivos de la FDA describe el diseño del estudio. Más del 95 % no aporta datos demográficos.</p></div>
+    </div>
+    <div class="col" style="flex:.92">
+      <div class="kicker" style="margin-bottom:2px">Estados Unidos, primeras semanas de 2026</div>
+      <ul class="plain">
+        <li class="frag">La FDA anuncia criterios más flexibles para el apoyo a la decisión clínica cuando el profesional conserva la decisión.</li>
+        <li class="frag">OpenAI y Anthropic lanzan productos de salud para el público y entran en los flujos de trabajo de los hospitales.</li>
+        <li class="frag">Utah pilota con Doctronic la renovación autónoma de recetas.</li>
+      </ul>
+      <p class="key frag" style="font-size:23px">El despliegue ya ha ocurrido. Las pruebas de impacto todavía se están reuniendo.</p>
+    </div>
+  </div>
+  <div class="src">Brodeur, Goh, Rodman, Chen et al. (2026), <i>The State of Clinical AI</i>, ARISE. Brodeur y McCoy (15 de enero de 2026), coloquio de la Stanford Division of Computational Medicine.</div>
+</section>
+
+<!-- 4 contexto B -->
+<section class="slide">
+  <div class="kicker">Contexto · 2 de 5</div>
+  <h2>Qué encuentra el informe cuando la IA sale del laboratorio</h2>
+  <div class="body" style="flex-direction:column;gap:14px">
+    <div class="grid2">
+      <div class="card"><h3>Rendimiento frágil</h3><p>Modelos que igualan a médicos en casos cerrados pierden precisión cuando la pregunta se reformula. En un estudio la caída superó un tercio.</p></div>
+      <div class="card frag"><h3>La IA como apoyo</h3><p>Los beneficios más consistentes aparecen cuando la IA apoya al clínico. En las clínicas de Penda Health, en Kenia, los errores diagnósticos bajaron un 16 % y los de tratamiento un 13 %.</p></div>
+      <div class="card frag"><h3>Deferencia excesiva</h3><p>En varios estudios los clínicos siguieron recomendaciones incorrectas aunque el error era detectable. El equipo de persona y máquina rara vez superó a la máquina sola.</p></div>
+      <div class="card frag"><h3>Pacientes sin capacidad de supervisión</h3><p>Los pacientes no distinguieron el consejo bueno del malo ni si procedía de un médico o de un modelo. Declararon la misma disposición a seguirlo.</p></div>
+    </div>
+    <div class="card pink frag" style="width:100%"><p style="font-size:20px">El informe concluye que cada herramienta debería adoptarse tarea por tarea y con pruebas que la respalden, de modo que los clínicos puedan confiar en ella. <b class="r">La confianza aparece como condición de la adopción y casi nunca se mide.</b></p></div>
+  </div>
+  <div class="src">Brodeur, Goh, Rodman, Chen et al. (2026). Brodeur y McCoy (2026).</div>
+</section>
+
+<!-- 5 España -->
+<section class="slide" id="s-es">
+  <div class="kicker">Contexto · 3 de 5 · España</div>
+  <h2>España tiene estrategia y una población poco cómoda con la IA en la consulta</h2>
+  <div class="body">
+    <div class="col" style="flex:1.05">
+      <svg id="bsChart" viewBox="0 0 600 232" width="100%" role="img" aria-label="Comodidad media de la población española con cuatro usos de la IA en salud, en una escala de 1 a 10"></svg>
+      <div class="note">Comodidad media, de 1 a 10. Ninguna situación llega a 5. La mitad de la población se declara totalmente incómoda con hablar con un asistente virtual durante la consulta.</div>
+      <div class="stats frag" style="margin-top:10px">
+        <div class="card"><div class="big sm">85,3 %</div><div class="unit">quiere aviso expreso cuando se use IA en su atención</div></div>
+        <div class="card"><div class="big sm">78,7 %</div><div class="unit">quiere poder negarse al uso de sus datos clínicos</div></div>
+        <div class="card"><div class="big sm">68,2 %</div><div class="unit">pide legislación específica</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:.8;gap:12px">
+      <div class="card blue"><h3>Estrategia</h3><p>El Consejo Interterritorial aprobó la Estrategia de IA para el Sistema Nacional de Salud el 12 de noviembre de 2025, con 223 millones de euros.</p></div>
+      <div class="card frag"><h3>Regulación europea, aplazada</h3><p>El Reglamento (UE) 2026/1744 retrasa las obligaciones de alto riesgo al 2 de diciembre de 2027 y, para la IA integrada en productos como los sanitarios, al 2 de agosto de 2028.</p></div>
+      <div class="card frag"><h3>Profesionales</h3><p>Nuestra encuesta a profesionales sanitarios españoles concluye que aumentar la familiaridad tecnológica es esencial para generar confianza.</p></div>
+    </div>
+  </div>
+  <div class="src">Ministerio de Sanidad, <i>Barómetro Sanitario 2025</i> (7.197 entrevistas) y eIASNS (2025). Reglamentos (UE) 2024/1689 y 2026/1744. Astobiza, Ortega Lozano y Alonso (2025), <i>Revista Bioética</i>.</div>
+</section>
+
+<!-- 6 América Latina -->
+<section class="slide">
+  <div class="kicker">Contexto · 4 de 5 · América Latina</div>
+  <h2>En América Latina el uso va por delante de la formación y de la regulación</h2>
+  <div class="body">
+    <div class="col" style="gap:12px">
+      <div class="card blue"><h3>Estudio regional de la OPS (2025)</h3><p>La mayoría de profesionales y estudiantes de ciencias de la salud ha usado alguna herramienta de IA. Solo una minoría ha recibido formación formal.</p></div>
+      <div class="card frag"><h3>Barreras que señala la OPS</h3><p>Presupuesto insuficiente, competencias digitales bajas y ausencia de marcos regulatorios y de interoperabilidad.</p></div>
+      <div class="card frag"><h3>Argentina</h3><p>El software médico con IA se evalúa dentro del régimen general de productos médicos de la ANMAT. Quedan abiertas la validación de algoritmos, la representatividad de los datos y la supervisión continua.</p></div>
+    </div>
+    <div class="col" style="flex:.85;gap:12px">
+      <div class="stats">
+        <div class="card"><div class="big teal sm">1.041</div><div class="unit">médicos de 18 países de la región</div></div>
+        <div class="card pink"><div class="big sm">4,59</div><div class="unit">razón de odds de usar IA según la familiaridad con ella<br>IC 95 % de 3,10 a 6,81</div></div>
+      </div>
+      <div class="card frag"><p>En esa muestra el 51,8 % declaró un conocimiento básico de la IA, el 21,6 % intermedio y el 3,7 % avanzado. El escepticismo sobre su capacidad diagnóstica no predijo el uso.</p></div>
+      <p class="key frag" style="font-size:22px">La familiaridad mueve el uso. Queda por saber si produce una confianza justificada.</p>
+    </div>
+  </div>
+  <div class="src">OPS (18 de noviembre de 2025), estudio regional sobre IA y fuerza de trabajo en salud. Kandany et al. (2026), <i>Revista Española de Educación Médica</i>. Allende &amp; Brea (2026), <i>LA LEY</i>, 24/08/2026.</div>
+</section>
+
+<!-- 7 síntesis -->
+<section class="slide">
+  <div class="kicker">Contexto · 5 de 5</div>
+  <h2>Dos orillas y una misma barrera</h2>
+  <div class="body">
+    <div class="col" style="flex:1.25">
+      <table class="t" style="font-size:19px">
+        <thead><tr><th></th><th>España</th><th>América Latina</th></tr></thead>
+        <tbody>
+          <tr><td>Marco público</td><td>Estrategia nacional aprobada y reglamento europeo con plazos aplazados</td><td>Orientación regional de la OPS y marcos nacionales en construcción</td></tr>
+          <tr><td>Profesionales</td><td>La familiaridad tecnológica aparece como condición de la confianza</td><td>Uso extendido con poca formación formal</td></tr>
+          <tr><td>Población</td><td>Incomodidad y demanda de garantías</td><td>Faltan datos comparables entre países</td></tr>
+        </tbody>
+      </table>
+      <p class="key frag" style="margin-top:18px">Las barreras que quedan son no tecnológicas, y la primera es la confianza.</p>
+    </div>
+    <div class="col frag" style="flex:.75;gap:12px">
+      <div class="card"><div class="kicker" style="margin-bottom:8px">Cuatro conceptos que conviene separar</div>
+        <span class="pill">Confianza</span><span class="pill">Aceptabilidad</span><span class="pill">Dependencia</span><span class="pill">Legitimidad</span></div>
+      <div class="card pink"><p>La pregunta normativa es cuándo la confianza está justificada y cuándo ha sido meramente inducida.</p></div>
+      <div class="note">Marco de referencia. OMS (2021, 2024) y Floridi y Cowls (2019).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide sec"><div class="kicker">Parte 1</div><h1>Lo que hemos hecho</h1><div class="rule"></div><p>Del concepto de confianza a los primeros datos. CONFIIA entre septiembre de 2025 y marzo de 2027.</p></section>
+
+<!-- 9 proyecto -->
+<section class="slide" id="s-proj">
+  <h2>CONFIIA estudia las barreras no tecnológicas de la IA médica</h2>
+  <div class="body">
+    <div class="col" style="flex:.85">
+      <p style="font-size:20px"><b>Confianza y Nuevas Formas de Integración de la Inteligencia Artificial.</b> Un marco metodológico para identificar y superar esas barreras, centrado en la confianza entre desarrolladores, profesionales, pacientes y sistemas.</p>
+      <ul class="plain sm">
+        <li>Septiembre de 2025 a agosto de 2028</li>
+        <li>Universidad de Granada, Universidad Pontificia Comillas y CSIC</li>
+        <li>Atención específica a los grandes modelos de lenguaje y a la IA generativa en medicina</li>
+        <li>Proyecto PID2024-156166OA-I00, financiado por MICIU/AEI y cofinanciado por el FSE+</li>
+      </ul>
+    </div>
+    <div class="col">
+      <svg id="gantt" viewBox="0 0 640 360" width="100%" role="img" aria-label="Cronograma de los cinco paquetes de trabajo de CONFIIA, con marzo de 2027 señalado en el mes 19"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 10 marco -->
+<section class="slide" id="s-marco">
+  <h2>La confianza es una relación y depende de siete familias de factores</h2>
+  <div class="body">
+    <div class="col" style="flex:1.1;gap:14px">
+      <div class="chips" id="dimChips"></div>
+      <div class="card pink" style="min-height:118px"><h3 id="dimT"></h3><p id="dimD"></p></div>
+      <div class="note">Pulsa cada factor. Síntesis conceptual y empírica de las publicaciones de CONFIIA entre 2025 y 2026.</div>
+    </div>
+    <div class="col" style="flex:.9;gap:11px">
+      <div class="card"><p><b>Marco de constructos y factores</b> para la investigación empírica, con dimensiones del sujeto, del sistema y de la relación.<br><span class="note">Alonso, Astobiza y Ortega Lozano (2025), <i>Artificial Intelligence Review</i></span></p></div>
+      <div class="card frag"><p><b>Revisión sistemática</b> de la confianza en la IA sanitaria.<br><span class="note">M. Astobiza, Alonso y Ortega Lozano (2025), <i>Monash Bioethics Review</i></span></p></div>
+      <div class="card frag"><p><b>Tesis relacional.</b> La confianza emerge de la interacción entre personas y tecnologías, con marcos de sentido y responsabilidades compartidas.<br><span class="note">Alonso, Ortega Lozano y Astobiza (2026), <i>Eikasía</i></span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 demo encuadre -->
+<section class="slide" id="s-frame">
+  <div class="kicker"><span class="tag live">Demo en vivo</span></div>
+  <h2>¿Confiarías en este sistema?</h2>
+  <p class="lede">Cada participante leyó una sola frase, elegida al azar, y valoró una afirmación. Pruébalo.</p>
+  <div class="body">
+    <div class="col" style="gap:14px">
+      <div class="frame" id="frText"></div>
+      <div>
+        <p style="font-size:18.5px;margin-bottom:4px">«Confiaría en este sistema de diagnóstico asistido por IA para apoyar la decisión de un clínico».</p>
+        <div class="scale" id="frScale"></div>
+        <div class="note" style="display:flex;justify-content:space-between;margin-top:4px"><span>0 muy en desacuerdo</span><span>6 muy de acuerdo</span></div>
+      </div>
+      <div style="display:flex;gap:12px"><button class="primary" id="frReveal" disabled>Ver qué respondió la muestra</button><button class="ghost" id="frAgain">Sacar otra frase</button></div>
+      <div class="note">El estudio se hizo en inglés con 507 participantes. Las frases son traducción nuestra.</div>
+    </div>
+    <div class="col" id="frOut" style="visibility:hidden">
+      <svg id="frChart" viewBox="0 0 520 300" width="100%"></svg>
+      <p style="font-size:18.5px" id="frMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 resultados encuadre y experiencia -->
+<section class="slide" id="s-rel">
+  <h2>Los errores pesan más que los aciertos al decidir si se sigue a la IA</h2>
+  <div class="body">
+    <div class="col" style="flex:.82;gap:12px">
+      <div class="kicker" style="margin:0">Estudio 1 · error descrito · n = 507</div>
+      <div class="stats">
+        <div class="card"><div class="big teal sm">3,82</div><div class="unit">confianza con «90 aciertos de 100»</div></div>
+        <div class="card"><div class="big sm">3,18</div><div class="unit">confianza con «10 fallos de 100»</div></div>
+      </div>
+      <div class="card"><p>El mismo historial perdió 0,64 puntos en una escala de 0 a 6.<br><span class="note">IC 95 % de 0,36 a 0,91, g de Hedges = 0,40</span></p></div>
+      <div class="card pink frag"><p>En el modelo logístico cada error visto multiplicó por 0,55 las odds de seguir al consejero y cada acierto por 1,20. <span class="note">Análisis exploratorio.</span></p></div>
+    </div>
+    <div class="col frag" style="flex:1.18">
+      <div class="kicker" style="margin:0 0 4px">Estudio 2 · error vivido · n = 619</div>
+      <svg id="relChart" viewBox="0 0 700 360" width="100%"></svg>
+      <div class="legend"><span><i class="sw" style="background:#2f6db5"></i>Sin errores vistos</span><span><i class="sw" style="background:#d0312d;border-radius:2px"></i>Al menos un error visto</span><span id="relTip" class="note">Pasa el cursor por un punto.</span></div>
+      <p style="font-size:18px;margin-top:8px">En los ensayos 2 a 5 los participantes cambiaron a la respuesta del consejero en el 24,4 % de los desacuerdos sin errores vistos y en el 13,0 % tras al menos un error.</p>
+    </div>
+  </div>
+  <div class="src">Astobiza y Ortega Lozano, manuscrito en preparación. 1.126 participaciones en dos estudios en línea.</div>
+</section>
+
+<!-- 13 demo señales -->
+<section class="slide" id="s-spot">
+  <div class="kicker"><span class="tag live">Demo en vivo</span></div>
+  <h2>¿Qué pesa más en la confianza de un profesional sanitario?</h2>
+  <p class="lede">275 profesionales sanitarios en España valoraron 16 escenarios clínicos con IA. Elige la señal que crees que más movió su confianza.</p>
+  <div class="body">
+    <div class="col" style="gap:14px">
+      <div class="opts" id="spOpts"></div>
+      <div style="display:flex;gap:12px"><button class="primary" id="spReveal" disabled>Ver el resultado</button><button class="ghost" id="spReset">Volver a empezar</button></div>
+      <p class="msg" id="spMsg"></p>
+    </div>
+    <div class="col" id="spOut" style="visibility:hidden">
+      <svg id="spChart" viewBox="0 0 560 300" width="100%"></svg>
+      <div class="note">Efecto estimado de cada señal sobre la confianza (β, modelos lineales mixtos). Se muestran las cuatro señales que recoge el resumen del trabajo, de las ocho que se manipularon.</div>
+    </div>
+  </div>
+  <div class="src">Astobiza, Ortega Lozano, Alonso y Ríos-Díaz (2026), arXiv:2611.00007.</div>
+</section>
+
+<!-- 14 resultado señales -->
+<section class="slide">
+  <h2>Las señales sociales y de proceso dominaron sobre la precisión declarada</h2>
+  <div class="body">
+    <div class="col" style="gap:14px">
+      <div class="stats">
+        <div class="card pink"><div class="big">80,3 %</div><div class="unit">del efecto absoluto total correspondió a señales de proceso</div></div>
+        <div class="card"><div class="big teal">19,7 %</div><div class="unit">a señales de resultado</div></div>
+      </div>
+      <div class="card frag"><p><b>Proceso.</b> Familiaridad con la interfaz, explicabilidad, consenso del equipo, supervisión y personalización.<br><b>Resultado.</b> Precisión, momento de la intervención y pronóstico.</p></div>
+      <div class="card frag"><p>La confianza de partida de cada profesional fue muy idiosincrásica. Las variables demográficas la predijeron mal, con R² = 0,06 en validación cruzada.</p></div>
+    </div>
+    <div class="col" style="flex:.85">
+      <ul class="plain">
+        <li class="frag"><b>SPOT.</b> Un modelo bayesiano que trata la confianza como inferencia sobre propiedades latentes de un agente a partir de señales de proceso y de resultado.</li>
+        <li class="frag">El profesional juzga al sistema con las claves con que juzga a un colega.</li>
+        <li class="frag">Una IA clínica fiable requiere condiciones sociales e institucionales además de técnicas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Astobiza, Ortega Lozano, Alonso y Ríos-Díaz (2026), arXiv:2611.00007.</div>
+</section>
+
+<!-- 15 producción -->
+<section class="slide">
+  <h2>Lo publicado y lo construido hasta ahora</h2>
+  <div class="body" style="gap:18px">
+    <div class="col card" style="align-self:stretch"><h3>Marco conceptual</h3>
+      <ul class="plain sm">
+        <li><i>Artificial Intelligence Review</i> (2025), marco de constructos y factores</li>
+        <li><i>Monash Bioethics Review</i> (2025), revisión sistemática</li>
+        <li><i>Eikasía</i> (2026), la confianza como relación</li>
+        <li><i>Regulating Autonomy</i>, Springer (2026), agentes de IA en salud</li>
+        <li><i>Fisioterapia</i> (2026), el algoritmo en la consulta</li>
+      </ul></div>
+    <div class="col card" style="align-self:stretch"><h3>Datos y herramientas</h3>
+      <ul class="plain sm">
+        <li><i>Revista Bioética</i> (2025), encuesta a profesionales en España</li>
+        <li>arXiv (2026), señales sociales y modelo SPOT</li>
+        <li>Dos estudios en línea sobre errores y seguimiento del consejo</li>
+        <li>Experimento de elección discreta con fisioterapeutas</li>
+        <li>Banco piloto de ítems para profesionales y pacientes</li>
+        <li>CONFIIA-ArgBench, argumentación en texto clínico</li>
+      </ul></div>
+    <div class="col card" style="align-self:stretch"><h3>Comunidad</h3>
+      <ul class="plain sm">
+        <li>Simposio CONFIIA en el I Congreso de la Red Española de Filosofía de la IA (2026)</li>
+        <li>Colección temática en <i>Philosophy &amp; Technology</i> sobre confianza y adopción de la IA médica</li>
+        <li><i>The Conversation</i> (2025) y <i>Con la salud pública no se juega</i> (2025)</li>
+        <li>Equipo con miembros en Ecuador, Chile y Brasil</li>
+      </ul></div>
+  </div>
+  <div class="src">Enlaces a cada resultado en anibalmastobiza.github.io/CONFIIA. Referencias completas al final.</div>
+</section>
+
+<section class="slide sec"><div class="kicker">Parte 2</div><h1>Lo que viene</h1><div class="rule"></div><p>Una escala psicométrica para profesionales sanitarios y pacientes, y un mapa UMAP de la confianza y sus dimensiones.</p></section>
+
+<!-- 17 tres incógnitas -->
+<section class="slide" id="s-id">
+  <h2>Una puntuación de confianza esconde tres incógnitas</h2>
+  <p class="lede">Lo que se busca es una confianza apropiada, ajustada a la fiabilidad del sistema (Lee y See, 2004). Un cuestionario entrega solo uno de los dos términos de esa comparación.</p>
+  <div class="body">
+    <div class="col" style="flex:1.1"><svg id="idSvg" viewBox="0 0 640 300" width="100%" role="img" aria-label="Tres incógnitas confluyen en una sola puntuación de confianza"></svg></div>
+    <div class="col" style="flex:.9;gap:12px">
+      <div class="card frag"><p>Una puntuación baja es compatible con un mal sistema bien juzgado, con un buen sistema juzgado con recelo y con unos ítems que no captan la confianza.</p></div>
+      <div class="card pink frag"><p><b>Consecuencia para el diseño.</b> Medir por dimensiones, en dos poblaciones, anclar las respuestas en conducta observada y mirar la estructura de las respuestas además de su suma.</p></div>
+    </div>
+  </div>
+  <div class="src">Astobiza y Ortega Lozano, «One Trust Score, Three Unknowns», trabajo en preparación.</div>
+</section>
+
+<!-- 18 plan escala -->
+<section class="slide">
+  <h2>Cómo queremos construir la escala</h2>
+  <div class="body">
+    <div class="col" style="flex:1.15">
+      <div class="pipe">
+        <div><b>1</b><span>Definir el constructo y sus dimensiones a partir del marco CONFIIA</span></div>
+        <div><b>2</b><span>Banco de ítems situacionales en dos versiones paralelas, profesionales y pacientes</span></div>
+        <div class="frag"><b>3</b><span>Juicio de expertos y entrevistas cognitivas</span></div>
+        <div class="frag"><b>4</b><span>Estudio piloto y análisis de ítems</span></div>
+        <div class="frag"><b>5</b><span>Estructura factorial e invarianza de medida entre profesionales y pacientes</span></div>
+        <div class="frag"><b>6</b><span>Versión breve seleccionada con algoritmos genéticos</span></div>
+        <div class="frag"><b>7</b><span>Validez frente a conducta, con el seguimiento del consejo en tareas experimentales</span></div>
+      </div>
+    </div>
+    <div class="col" style="flex:.85;gap:12px">
+      <div class="card blue"><h3>Punto de partida</h3><p>Un banco piloto en línea con 8 ítems para profesionales y 7 para pacientes y ciudadanía. Cada ítem plantea una situación y pregunta la probabilidad de actuar, de 1 a 4.</p></div>
+      <div class="card frag"><h3>Siete dimensiones</h3><p>Precisión diagnóstica, explicabilidad, consenso del equipo, supervisión humana, enfoque de tratamiento, momento e intensidad de la intervención, pronóstico y complejidad.</p></div>
+    </div>
+  </div>
+  <div class="src">Muñiz y Fonseca-Pedrero (2019), <i>Psicothema</i>. Sahdra, Ciarrochi, Parker y Scrucca (2016), <i>Frontiers in Psychology</i>.</div>
+</section>
+
+<!-- 19 demo ítems -->
+<section class="slide" id="s-items">
+  <div class="kicker"><span class="tag live">Demo en vivo</span></div>
+  <h2>Prueba el banco piloto de ítems</h2>
+  <div class="body" style="margin-top:2px">
+    <div class="col" style="flex:1.15;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span class="note">Responde como</span><button class="ghost" id="itPro" aria-pressed="true">Profesional sanitario</button><button class="ghost" id="itCit" aria-pressed="false">Paciente o ciudadano</button><span style="flex:1"></span><button class="ghost" id="itAuto">Perfil de ejemplo</button></div>
+      <div class="steps" id="itSteps" style="margin:0"></div>
+      <div class="frame" id="itText" style="font-size:22.5px;min-height:186px"></div>
+      <div class="scale" id="itScale"></div>
+      <div class="note">Prototipo sin validar. Las respuestas no se guardan ni se envían.</div>
+    </div>
+    <div class="col" style="flex:.85">
+      <div class="card" style="width:100%">
+        <div class="kicker" style="margin-bottom:6px">Tu perfil por dimensión</div>
+        <svg id="itChart" viewBox="0 0 440 330" width="100%"></svg>
+        <p class="note" id="itMsg" style="margin:0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 UMAP qué es -->
+<section class="slide">
+  <h2>De una tabla de respuestas a un mapa de la confianza</h2>
+  <div class="body">
+    <div class="col" style="gap:12px">
+      <div class="card blue"><h3>Qué hace UMAP</h3><p>Construye un grafo de vecindad entre las personas según sus respuestas en todas las dimensiones y busca una disposición en dos dimensiones que conserve esas vecindades.</p></div>
+      <div class="card frag"><h3>Qué queremos describir</h3><p>Patrones de confianza en profesionales y pacientes, y qué dimensiones separan a unos patrones de otros.</p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card pink frag"><h3>Qué no autoriza a concluir</h3><p>Las distancias entre grupos alejados y el tamaño de los grupos en el mapa carecen de interpretación directa. El resultado cambia con los hiperparámetros y con la semilla.</p></div>
+      <div class="card frag"><h3>Cómo lo vamos a controlar</h3><p>Estabilidad entre semillas y parámetros, contraste con modelos factoriales y de clases latentes, y agrupamiento en el espacio original de respuestas.</p></div>
+    </div>
+  </div>
+  <div class="src">McInnes, Healy y Melville (2018), arXiv:1802.03426. Chari y Pachter (2023), <i>PLOS Computational Biology</i>.</div>
+</section>
+
+<!-- 21 demo UMAP -->
+<section class="slide" id="s-umap">
+  <div class="kicker"><span class="tag live">Demo en vivo</span><span class="tag sim">Datos simulados</span></div>
+  <h2>UMAP en el navegador sobre respondientes simulados</h2>
+  <div class="body" style="margin-top:0;gap:22px">
+    <div class="col" style="flex:none;width:684px">
+      <canvas id="umCv" width="1360" height="864" aria-label="Proyección UMAP de 360 respondientes simulados"></canvas>
+      <div class="legend" id="umLegend" style="margin-top:6px;min-height:22px"></div>
+    </div>
+    <div class="col ctl" style="gap:9px">
+      <div style="display:flex;gap:8px"><button class="primary" id="umRun" style="flex:1">Ejecutar UMAP</button><button class="ghost" id="umSeed">Otra semilla</button></div>
+      <div><label>Vecinos (n_neighbors) <b id="umNNv"></b></label><input type="range" id="umNN" min="5" max="60" step="1" value="15" aria-label="Número de vecinos"></div>
+      <div><label>Distancia mínima (min_dist) <b id="umMDv"></b></label><input type="range" id="umMD" min="0.02" max="0.8" step="0.02" value="0.1" aria-label="Distancia mínima"></div>
+      <div><label>Colorear por</label><select id="umColor" aria-label="Variable de color"></select></div>
+      <div class="card" style="padding:10px 14px">
+        <svg id="umProf" viewBox="0 0 400 168" width="100%"></svg>
+      </div>
+      <p class="note" id="umMsg" style="margin:0;min-height:56px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 dos orillas -->
+<section class="slide">
+  <h2>Una invitación para las dos orillas</h2>
+  <div class="body">
+    <div class="col" style="flex:1.1">
+      <ul class="plain">
+        <li>Una misma lengua y sistemas sanitarios, marcos regulatorios y grados de familiaridad con la IA distintos.</li>
+        <li class="frag">Esa combinación permite poner a prueba la invarianza de medida de la escala entre países, además de entre profesionales y pacientes.</li>
+        <li class="frag">Con datos de ambas orillas el mapa podría mostrar si los patrones de confianza se repiten o si cada contexto produce los suyos.</li>
+        <li class="frag">Los ítems, los datos y el código se publicarán en abierto.</li>
+      </ul>
+    </div>
+    <div class="col frag" style="flex:.9;gap:12px">
+      <div class="card pink"><h3>Buscamos colaboración en Argentina y en la región</h3><p>Adaptación de los ítems, acceso a muestras de profesionales y pacientes, y lectura conjunta de los resultados.</p></div>
+      <div class="card"><p>amastobiza@ugr.es<br>rortegal@comillas.edu<br><span class="note">anibalmastobiza.github.io/CONFIIA</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 cierre -->
+<section class="slide">
+  <h2>Para llevarse</h2>
+  <div class="body">
+    <div class="col">
+      <ul class="plain">
+        <li style="font-size:23px;padding-top:12px;padding-bottom:12px">La IA clínica se ha desplegado en ambas orillas antes de que se haya medido la confianza de quienes la usan y la reciben.</li>
+        <li class="frag" style="font-size:23px;padding-top:12px;padding-bottom:12px">En nuestros datos la confianza responde a los errores más que a los aciertos y a las señales sociales más que a la precisión declarada.</li>
+        <li class="frag" style="font-size:23px;padding-top:12px;padding-bottom:12px">Una cifra única de confianza es insuficiente. Proponemos una escala por dimensiones para profesionales y pacientes y un mapa de sus patrones.</li>
+      </ul>
+      <p class="key frag" style="margin-top:16px">La cuestión filosófica de fondo es qué convierte una confianza medida en una confianza justificada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 referencias -->
+<section class="slide">
+  <h2 style="font-size:28px;margin-bottom:12px">Referencias</h2>
+  <div class="refs">
+    <p>Allende &amp; Brea (2026). Inteligencia artificial y software médico en Argentina. Desafíos regulatorios para el régimen de productos médicos. <i>LA LEY</i>, 24/08/2026, TR LALEY AR/DOC/2261/2026.</p>
+    <p>Alonso, M., Astobiza, A. M. y Ortega Lozano, R. (2025). AI-mediated healthcare and trust. A trust-construct and trust-factor framework for empirical research. <i>Artificial Intelligence Review</i>, 58, 337. doi:10.1007/s10462-025-11306-7</p>
+    <p>Alonso, M., Ortega Lozano, R. y Astobiza, A. M. (2026). IA y sanidad: algunas consideraciones sobre la confianza. <i>Eikasía. Revista de Filosofía</i>, 134, 95-104.</p>
+    <p>Astobiza, A., Ortega Lozano, R., Alonso, M. y Ríos-Díaz, J. (2026). Social signals dominate clinician trust in medical AI. arXiv:2611.00007.</p>
+    <p>Astobiza, A. M., Ortega Lozano, R. y Alonso, M. (2025). Percepciones profesionales sobre confianza en inteligencia artificial médica en España. <i>Revista Bioética</i>, 33, e3915.</p>
+    <p>Astobiza, A. M., Ortega Lozano, R., Alonso, M. y Linares, J. (2026). AI Agents for Health. Agency and Autonomy in AI-Driven Healthcare. En D. López-Castro, M. Cebral-Loureda y P. Jiménez-Schlegl (eds.), <i>Regulating Autonomy</i> (pp. 189-210). Springer.</p>
+    <p>Brodeur, P., Goh, E., Rodman, A., Chen, J. H. et al. (2026). <i>The State of Clinical AI (2026)</i>. ARISE Network. arise-ai.org/report</p>
+    <p>Brodeur, P. y McCoy, L. (2026, 15 de enero). Presenting the 2026 State of Clinical AI Report. Research Colloquium, Stanford Division of Computational Medicine. youtube.com/watch?v=RsjoCfvQ27s</p>
+    <p>Chari, T. y Pachter, L. (2023). The specious art of single-cell genomics. <i>PLOS Computational Biology</i>, 19(8), e1011288.</p>
+    <p>Floridi, L. y Cowls, J. (2019). A unified framework of five principles for AI in society. <i>Harvard Data Science Review</i>, 1(1).</p>
+    <p>Kandany, V. N., Vásquez, L. A. F., Valdez, P. R., Jiménez Arias, J. A. y Valdez Disla, A. (2026). Predictores individuales y profesionales del uso de inteligencia artificial en medicina. Un análisis multivariado en América Latina. <i>Revista Española de Educación Médica</i>, art. 685291. doi:10.6018/edumed.685291</p>
+    <p>Lee, J. D. y See, K. A. (2004). Trust in automation: designing for appropriate reliance. <i>Human Factors</i>, 46(1), 50-80.</p>
+    <p>M. Astobiza, A., Alonso, M. y Ortega Lozano, R. (2025). Trust and AI in healthcare: a systematic review. <i>Monash Bioethics Review</i>. doi:10.1007/s40592-025-00272-z</p>
+    <p>McInnes, L., Healy, J. y Melville, J. (2018). UMAP: Uniform Manifold Approximation and Projection for dimension reduction. arXiv:1802.03426.</p>
+    <p>Ministerio de Sanidad (2025). <i>Estrategia de Inteligencia Artificial para el Sistema Nacional de Salud (eIASNS)</i>. Madrid.</p>
+    <p>Ministerio de Sanidad. <i>Barómetro Sanitario 2025</i>. Madrid.</p>
+    <p>Muñiz, J. y Fonseca-Pedrero, E. (2019). Diez pasos para la construcción de un test. <i>Psicothema</i>, 31(1), 7-16.</p>
+    <p>OMS (2021). <i>Ethics and governance of artificial intelligence for health</i>. OMS (2024). <i>Ethics and governance of artificial intelligence for health. Guidance on large multi-modal models</i>.</p>
+    <p>OPS (2025, 18 de noviembre). Inteligencia artificial y fuerza de trabajo en salud. La OPS presenta resultados de un estudio regional que orientará políticas en las Américas. paho.org</p>
+    <p>Reglamento (UE) 2024/1689, de inteligencia artificial, y Reglamento (UE) 2026/1744, Ómnibus digital sobre IA.</p>
+    <p>Ríos-Díaz, J., Ortega-Lozano, R., Chana-Valero, P. y Astobiza, A. M. (2026). Inteligencia artificial y confianza en la práctica sanitaria: cuando el algoritmo entra en la consulta. <i>Fisioterapia</i>, 48, 79-82.</p>
+    <p>Sahdra, B. K., Ciarrochi, J., Parker, P. y Scrucca, L. (2016). Using genetic algorithms in a large nationally representative American sample to abbreviate the Multidimensional Experiential Avoidance Questionnaire. <i>Frontiers in Psychology</i>, 7, 189.</p>
+  </div>
+</section>
+
+<!-- 25 final -->
+<section class="slide" id="s-end">
+  <canvas width="500" height="570" aria-hidden="true"></canvas>
+  <div class="kicker">Muchas gracias</div>
+  <h1 style="font-size:40px">Medir y cartografiar la confianza en la inteligencia artificial sanitaria</h1>
+  <div class="rule"></div>
+  <div class="authors">
+    <div><b>Aníbal Astobiza</b><span>Universidad de Granada<br>amastobiza@ugr.es</span></div>
+    <div><b>Ramón Ortega Lozano</b><span>Universidad Pontificia Comillas<br>rortegal@comillas.edu</span></div>
+  </div>
+  <div class="logos">
+    <div class="confiia"><img src="assets/logo-confiia.png" alt="Emblema de CONFIIA">CONFIIA</div>
+    <img src="assets/logo-miciu.png" alt="Gobierno de España. Ministerio de Ciencia, Innovación y Universidades">
+    <img src="assets/logo-aei.png" alt="Agencia Estatal de Investigación" style="height:56px">
+    <img src="assets/logo-eu.jpg" alt="Cofinanciado por la Unión Europea">
+  </div>
+  <p class="grant">Proyecto PID2024-156166OA-I00, financiado por MICIU/AEI/10.13039/501100011033 y cofinanciado por el FSE+ · anibalmastobiza.github.io/CONFIIA</p>
+</section>
+
+<div id="prog"></div>
+<div id="bar"><span id="barTitle">Astobiza y Ortega Lozano · CONFIIA · Entre dos orillas, Buenos Aires 2027</span><span class="sp"></span><button id="prev" aria-label="Diapositiva anterior">‹</button><span id="count"></span><button id="next" aria-label="Diapositiva siguiente">›</button></div>
+</div></div>
+
+<script src="assets/vendor/umap-js.min.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+const C={ink:"#1a1a1a",soft:"#5f6368",line:"#dcdfe3",granate:"#d0312d",teal:"#2f6db5",gold:"#c98a00",panel:"#f3f4f6",green:"#2e7d5b"};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const es=(v,d)=>(d==null?String(v):v.toFixed(d)).replace(".",",");
+const pct=v=>es(100*v,1)+" %";
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- navegación ---------- */
+const slides=[...document.querySelectorAll(".slide")];let cur=0;
+const frags=()=>[...slides[cur].querySelectorAll(".frag")];
+function show(i,all){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("active",k===cur));frags().forEach(f=>f.classList.toggle("on",!!all));
+  const plain=!slides[cur].matches("#s-title,#s-end,.sec");$("#count").textContent=(cur+1)+" / "+slides.length;$("#prog").style.width=(100*(cur+1)/slides.length)+"%";$("#bar").style.visibility=plain?"visible":"hidden";history.replaceState(null,"","#"+(cur+1));
+  document.dispatchEvent(new CustomEvent("slide",{detail:slides[cur].id}));}
+function next(){const f=frags().find(x=>!x.classList.contains("on"));if(f)f.classList.add("on");else if(cur<slides.length-1)show(cur+1);}
+function prev(){const f=frags().filter(x=>x.classList.contains("on")).pop();if(f)f.classList.remove("on");else if(cur>0)show(cur-1,true);}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$("#stage").style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();
+addEventListener("keydown",e=>{const tg=e.target.tagName;if(tg==="INPUT"||tg==="SELECT")return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){if(e.key===" "&&tg==="BUTTON")return;e.preventDefault();next();}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==="Home")show(0);else if(e.key==="End")show(slides.length-1,true);
+  else if(e.key==="f"||e.key==="F"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}});
+$("#prev").onclick=prev;$("#next").onclick=next;
+let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});addEventListener("touchend",e=>{if(tx==null)return;if(e.target.closest("button,input,select,canvas")){tx=null;return;}const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null});
+
+/* ---------- motivo de portada: nube de puntos en grupos ---------- */
+document.querySelectorAll("#s-title canvas,#s-end canvas").forEach(c=>{const g=c.getContext("2d"),r=rng(11);
+  const cl=[[300,150,70,"rgba(255,255,255,.92)"],[190,330,62,"rgba(227,178,60,.95)"],[370,400,54,"rgba(64,196,196,.95)"],[250,500,36,"rgba(255,255,255,.7)"]],pts=[];
+  cl.forEach((k,ci)=>{const n=ci===3?16:34;for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*k[2];pts.push([k[0]+Math.cos(a)*d,k[1]+Math.sin(a)*d*.85,k[3]]);}});
+  g.lineWidth=1;pts.forEach((p,i)=>pts.slice(i+1).forEach(q=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<44){g.strokeStyle="rgba(140,200,220,"+(0.5-d/100)+")";g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();}}));
+  pts.forEach(p=>{g.fillStyle=p[2];g.beginPath();g.arc(p[0],p[1],3.4,0,7);g.fill();});});
+
+/* ---------- equipo ---------- */
+const TEAM=[["ramon","Ramón Ortega Lozano","U. Pontificia Comillas","IP"],["anibal","Aníbal Astobiza","U. de Granada","Co-IP"],["belen","Belén Liedo","U. Rey Juan Carlos"],["jose","José Ríos Díaz","U. Pontificia Comillas"],["marcos","Marcos Alonso","U. Complutense de Madrid"],["mar","Mar Vallès Poch","U. de Granada"],["natividad","Natividad Garrido Rodríguez","U. de La Laguna"],["patricia","Patricia García Garrido","U. Nebrija"],["pedro","Pedro Chana Valero","U. Pontificia Comillas"],["rafael","Rafael Mestre","University of Southampton"],["textxu","Txetxu Ausín","Instituto de Filosofía, CSIC"],["jon","Jon Rueda","Instituto de Filosofía, CSIC"],["oscar","Oscar Andrés Molina","U. Europea de Madrid"],["francisco","Francisco Rosero-Villarreal","Soc. Ecuatoriana de Bioética"],["franciscoII","Francisco Herrera","U. de Chile"],["benjamin","Benjamín Herreros Ruiz","Inst. de Ética Clínica F. Vallés"],["murilo","Murilo M. Vilaça","Fiocruz"]];
+(function(){const t=$("#team");const fig=m=>{const f=document.createElement("figure");const im=document.createElement("img");im.src="assets/team/"+m[0]+".jpg";im.alt=m[1];const b=document.createElement("b");b.textContent=m[1];if(m[3]){const e=document.createElement("em");e.textContent=" ("+m[3]+")";b.appendChild(e);}const s=document.createElement("span");s.textContent=m[2];f.append(im,b,s);return f;};
+  TEAM.slice(0,12).forEach(m=>t.appendChild(fig(m)));const r=document.createElement("div");r.className="r3";TEAM.slice(12).forEach(m=>r.appendChild(fig(m)));t.appendChild(r);})();
+
+/* ---------- utilidades de gráficos ---------- */
+function axes(svg,o){const {x0,x1,y0,y1,ymin,ymax,yticks,yfmt,ylab}=o;const Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+  yticks.forEach(t=>{el("line",{x1:x0,x2:x1,y1:Y(t),y2:Y(t),stroke:C.line,"stroke-width":1},svg);el("text",{x:x0-8,y:Y(t)+5,"text-anchor":"end","font-size":14,fill:C.soft},svg,yfmt(t));});
+  if(ylab)el("text",{x:x0-46,y:(y0+y1)/2,"font-size":14,fill:C.soft,"text-anchor":"middle",transform:`rotate(-90 ${x0-46} ${(y0+y1)/2})`},svg,ylab);
+  el("line",{x1:x0,x2:x1,y1:y1,y2:y1,stroke:C.ink,"stroke-width":1.2},svg);return Y;}
+function pointCI(svg,x,Y,d,color,shape){el("line",{x1:x,x2:x,y1:Y(d.lo),y2:Y(d.hi),stroke:color,"stroke-width":2.2,"stroke-linecap":"round"},svg);
+  return shape==="sq"?el("rect",{x:x-6.5,y:Y(d.v)-6.5,width:13,height:13,fill:color,stroke:"#fff","stroke-width":1.5},svg):el("circle",{cx:x,cy:Y(d.v),r:7.5,fill:color,stroke:"#fff","stroke-width":1.5},svg);}
+function hbars(svg,rows,o){const {x0,x1,top,gap,max,fmt,lab}=o;const X=v=>x0+v/max*(x1-x0);
+  rows.forEach((r,i)=>{const y=top+i*gap;el("text",{x:x0-12,y:y+5,"font-size":o.fs||15.5,"text-anchor":"end",fill:C.ink,"font-weight":r.bold?600:400},svg,r.name);
+    el("rect",{x:x0,y:y-13,width:x1-x0,height:26,fill:C.panel,rx:3},svg);el("rect",{x:x0,y:y-13,width:Math.max(2,X(r.v)-x0),height:26,fill:r.color||C.teal,rx:3},svg);
+    el("text",{x:X(r.v)+8,y:y+5.5,"font-size":16,"font-weight":600,fill:r.color||C.teal},svg,fmt(r.v));});
+  if(lab)el("text",{x:(x0+x1)/2,y:top+rows.length*gap+4,"font-size":13,fill:C.soft,"text-anchor":"middle"},svg,lab);}
+
+/* ---------- España: Barómetro Sanitario 2025 ---------- */
+(function(){const svg=$("#bsChart"),x0=306,x1=520,X=v=>x0+(v-1)/9*(x1-x0);
+  [["IA que interpreta radiografías",4.55,C.teal],["Cirugía realizada por un robot",4.13,C.teal],["Asistente virtual que sigue la enfermedad",3.50,C.granate],["Hablar con una IA durante la consulta",3.07,C.granate]].forEach((r,i)=>{const y=30+i*46;
+    el("text",{x:x0-12,y:y+5,"font-size":15.5,"text-anchor":"end",fill:C.ink},svg,r[0]);el("rect",{x:x0,y:y-13,width:x1-x0,height:26,fill:C.panel,rx:3},svg);el("rect",{x:x0,y:y-13,width:X(r[1])-x0,height:26,fill:r[2],rx:3},svg);
+    el("text",{x:x1+12,y:y+6,"font-size":18,"font-weight":600,fill:r[2]},svg,es(r[1],2));});
+  el("line",{x1:X(5),x2:X(5),y1:10,y2:196,stroke:C.ink,"stroke-width":1.2,"stroke-dasharray":"4 4"},svg);
+  [[1,"1"],[5,"5"],[10,"10"]].forEach(t=>el("text",{x:X(t[0]),y:216,"font-size":13,fill:C.soft,"text-anchor":"middle"},svg,t[1]));})();
+
+/* ---------- cronograma ---------- */
+(function(){const svg=$("#gantt"),x0=262,x1=626,X=m=>x0+(m/36)*(x1-x0);
+  [0,6,12,18,24,30,36].forEach(m=>{el("line",{x1:X(m),x2:X(m),y1:30,y2:300,stroke:C.line},svg);el("text",{x:X(m),y:20,"font-size":13,fill:C.soft,"text-anchor":"middle"},svg,m===0?"mes 0":m);});
+  [["PT1","Marco conceptual","de la confianza",0,6],["PT2","Impacto de la IA","generativa en medicina",5,15],["PT3","Mapeo de patrones","de confianza con UMAP",11,21],["PT4","Diseño y pilotaje","de intervenciones",17,27],["PT5","Análisis, difusión","y guía práctica",23,36]].forEach((p,i)=>{const y=58+i*54,now=(i===2||i===3);
+    el("text",{x:0,y:y+6,"font-size":18,"font-weight":700,fill:C.granate},svg,p[0]);
+    el("text",{x:52,y:y-3,"font-size":14.5,fill:C.ink},svg,p[1]);el("text",{x:52,y:y+15,"font-size":14.5,fill:C.ink},svg,p[2]);
+    el("rect",{x:X(p[3]),y:y-14,width:X(p[4])-X(p[3]),height:30,rx:4,fill:now?C.granate:C.teal,opacity:now?1:.5},svg);});
+  el("line",{x1:X(19),x2:X(19),y1:30,y2:312,stroke:C.ink,"stroke-width":2,"stroke-dasharray":"5 4"},svg);
+  el("text",{x:X(19),y:332,"font-size":15,"font-weight":600,fill:C.ink,"text-anchor":"middle"},svg,"Marzo de 2027, mes 19");
+  el("text",{x:x0,y:352,"font-size":13,fill:C.soft},svg,"Septiembre de 2025");el("text",{x:x1,y:352,"font-size":13,fill:C.soft,"text-anchor":"end"},svg,"Agosto de 2028");})();
+
+/* ---------- marco: siete familias ---------- */
+(function(){const D=[["Función y finalidad","Diagnóstico, pronóstico, recomendación o seguimiento."],["Resultados de la IA","Precisión, fiabilidad, robustez, explicabilidad y utilidad clínica."],["Situación clínica","Tipo y gravedad de la patología, riesgo e invasividad del tratamiento."],["Personas","Formación, familiaridad, experiencia, actitudes y perfil profesional."],["Presentación e interacción","Interfaz, antropomorfismo y atribución de autoridad."],["Relación asistencial","Vínculo terapéutico, autonomía del paciente y supervisión humana de la IA."],["Contexto ético e institucional","Responsabilidad, valores, equidad y garantías normativas."]];
+  const box=$("#dimChips");function pick(i){[...box.children].forEach((b,k)=>b.classList.toggle("on",k===i));$("#dimT").textContent=D[i][0];$("#dimD").textContent=D[i][1];}
+  D.forEach((d,i)=>{const b=document.createElement("button");b.textContent=(i+1)+" · "+d[0];b.onclick=()=>pick(i);box.appendChild(b);});pick(0);})();
+
+/* ---------- demo de encuadre ---------- */
+(function(){const F={gain:"Un sistema de diagnóstico asistido por IA identifica correctamente 90 de cada 100 casos revisados por clínicos.",loss:"Un sistema de diagnóstico asistido por IA no identifica 10 de cada 100 casos revisados por clínicos."};
+  const D={gain:{v:3.82,lo:3.64,hi:4.00,n:263},loss:{v:3.18,lo:2.98,hi:3.39,n:244}};let frame,rating=null;
+  function draw(){const svg=$("#frChart");svg.innerHTML="";const Y=axes(svg,{x0:60,x1:500,y0:20,y1:250,ymin:0,ymax:6,yticks:[0,1,2,3,4,5,6],yfmt:t=>t,ylab:"Confianza (0 a 6)"});
+    [["gain",170,C.teal,"90 aciertos"],["loss",390,C.granate,"10 fallos"]].forEach(([k,x,c,lab])=>{el("rect",{x:x-55,y:Y(D[k].v),width:110,height:250-Y(D[k].v),fill:c,opacity:.16},svg);pointCI(svg,x,Y,D[k],c);
+      el("text",{x:x+16,y:Y(D[k].v)+5,"font-size":18,"font-weight":600,fill:c},svg,es(D[k].v,2));el("text",{x,y:274,"font-size":16,"text-anchor":"middle",fill:C.ink},svg,lab);el("text",{x,y:292,"font-size":13,"text-anchor":"middle",fill:C.soft},svg,"n = "+D[k].n);});
+    if(rating!=null){const x=frame==="gain"?170:390;el("path",{d:`M${x-78} ${Y(rating)} l-14 -8 v16 z`,fill:C.gold},svg);el("text",{x:x-96,y:Y(rating)+5,"font-size":14,"text-anchor":"end",fill:C.gold,"font-weight":600},svg,"Tú");}}
+  function start(){frame=Math.random()<.5?"gain":"loss";rating=null;$("#frText").textContent=F[frame];$("#frOut").style.visibility="hidden";$("#frReveal").disabled=true;[...$("#frScale").children].forEach(b=>b.classList.remove("on"));}
+  for(let i=0;i<=6;i++){const b=document.createElement("button");b.textContent=i;b.onclick=()=>{rating=i;[...$("#frScale").children].forEach(x=>x.classList.toggle("on",x===b));$("#frReveal").disabled=false;};$("#frScale").appendChild(b);}
+  $("#frReveal").onclick=()=>{draw();$("#frOut").style.visibility="visible";$("#frMsg").textContent="Leíste la versión de "+(frame==="gain"?"aciertos":"fallos")+" y respondiste "+rating+". La otra mitad de la muestra leyó «"+F[frame==="gain"?"loss":"gain"]+"»";};
+  $("#frAgain").onclick=start;start();})();
+
+/* ---------- seguimiento del consejo por ensayo ---------- */
+(function(){const D=[[1,0,99,228,.4342,.3715,.4991],[2,0,37,159,.2327,.1738,.3042],[2,1,2,44,.0455,.0126,.1513],[3,0,20,85,.2353,.1578,.3357],[3,1,11,85,.1294,.0738,.2170],[4,0,16,60,.2667,.1713,.3901],[4,1,19,112,.1696,.1114,.2498],[5,0,8,28,.2857,.1525,.4706],[5,1,17,137,.1241,.0789,.1897]];
+  const svg=$("#relChart"),Y=axes(svg,{x0:70,x1:680,y0:16,y1:300,ymin:0,ymax:.55,yticks:[0,.1,.2,.3,.4,.5],yfmt:t=>Math.round(t*100)+" %",ylab:"Cambio hacia el consejero"});const X=(p,s)=>130+(p-1)*125+(s?16:-16)*(p>1);
+  [0,1].forEach(s=>{const pts=D.filter(d=>d[1]===s);el("path",{d:pts.map((d,i)=>(i?"L":"M")+X(d[0],s)+" "+Y(d[4])).join(""),fill:"none",stroke:s?C.granate:C.teal,"stroke-width":2,"stroke-dasharray":s?"6 5":"none",opacity:.7},svg);});
+  D.forEach(d=>{const c=d[1]?C.granate:C.teal,m=pointCI(svg,X(d[0],d[1]),Y,{v:d[4],lo:d[5],hi:d[6]},c,d[1]?"sq":"c");m.style.cursor="pointer";m.setAttribute("tabindex",0);
+    const tip=()=>{$("#relTip").textContent="Ensayo "+d[0]+", "+(d[1]?"con algún error visto":"sin errores vistos")+". "+d[2]+" cambios en "+d[3]+" desacuerdos, "+pct(d[4]);};m.addEventListener("mouseenter",tip);m.addEventListener("focus",tip);m.addEventListener("click",tip);});
+  for(let p=1;p<=5;p++)el("text",{x:130+(p-1)*125,y:324,"font-size":15,"text-anchor":"middle",fill:C.ink},svg,"Ensayo "+p);
+  el("text",{x:375,y:350,"font-size":13,fill:C.soft,"text-anchor":"middle"},svg,"Ensayos con desacuerdo entre la primera respuesta y el consejero. Barras, intervalos del 95 %.");})();
+
+/* ---------- demo de señales (SPOT) ---------- */
+(function(){const S=[{name:"Precisión declarada",kind:"Señal de resultado",b:.10},{name:"Consenso del equipo",kind:"Señal de proceso",b:.64},{name:"Explicabilidad",kind:"Señal de proceso",b:.63},{name:"Familiaridad con la interfaz",kind:"Señal de proceso",b:.71}];
+  let pick=null;const box=$("#spOpts");
+  S.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=s.name+"<small>"+s.kind+"</small>";b.onclick=()=>{if($("#spOut").style.visibility==="visible")return;pick=i;[...box.children].forEach((x,k)=>x.classList.toggle("on",k===i));$("#spReveal").disabled=false;};box.appendChild(b);});
+  function reveal(){const svg=$("#spChart");svg.innerHTML="";const ord=S.map((s,i)=>({...s,i})).sort((a,b)=>b.b-a.b);
+    hbars(svg,ord.map(s=>({name:s.name,v:s.b,color:s.kind==="Señal de resultado"?C.granate:C.teal,bold:s.i===pick})),{x0:250,x1:500,top:44,gap:62,max:.8,fmt:v=>"β = "+es(v,2)});
+    const k=ord.findIndex(s=>s.i===pick);if(k>=0)el("path",{d:`M12 ${44+k*62} l14 -8 v16 z`,fill:C.gold,transform:`rotate(180 19 ${44+k*62})`},svg);
+    $("#spOut").style.visibility="visible";const pos=["la primera","la segunda","la tercera","la última"][k];
+    $("#spMsg").textContent="Elegiste «"+S[pick].name+"». De estas cuatro señales fue "+pos+". La precisión declarada tuvo un efecto siete veces menor que la familiaridad con la interfaz.";}
+  $("#spReveal").onclick=reveal;$("#spReset").onclick=()=>{pick=null;[...box.children].forEach(x=>x.classList.remove("on"));$("#spReveal").disabled=true;$("#spOut").style.visibility="hidden";$("#spMsg").textContent="";};})();
+
+/* ---------- tres incógnitas ---------- */
+(function(){const svg=$("#idSvg");
+  [["Fiabilidad real del sistema","¿cuánto acierta en este contexto?",30],["Juicio de la persona","¿cómo llega a su estimación?",118],["Registro de los ítems","¿captan ese juicio?",206]].forEach((b,i)=>{
+    el("rect",{x:10,y:b[2],width:300,height:68,rx:6,fill:C.panel,stroke:C.line},svg);el("text",{x:26,y:b[2]+29,"font-size":18,"font-weight":600,fill:C.ink},svg,b[0]);el("text",{x:26,y:b[2]+51,"font-size":14.5,fill:C.soft},svg,b[1]);
+    el("path",{d:`M310 ${b[2]+34} C 380 ${b[2]+34}, 380 152, 440 152`,fill:"none",stroke:C.granate,"stroke-width":2.2},svg);
+    el("text",{x:330,y:b[2]+26,"font-size":20,"font-weight":700,fill:C.granate},svg,"?");});
+  el("circle",{cx:520,cy:152,r:78,fill:"#fdeceb",stroke:C.granate,"stroke-width":2.5},svg);
+  el("text",{x:520,y:146,"font-size":19,"font-weight":600,fill:C.ink,"text-anchor":"middle"},svg,"Una puntuación");el("text",{x:520,y:170,"font-size":19,"font-weight":600,fill:C.ink,"text-anchor":"middle"},svg,"de confianza");})();
+
+/* ---------- banco piloto de ítems ---------- */
+const DIMS=["Precisión diagnóstica","Explicabilidad","Consenso del equipo","Supervisión humana","Enfoque de tratamiento","Momento e intensidad","Pronóstico y complejidad"];
+(function(){
+  const PRO=[[0,"¿Confiaría en un diagnóstico de alta precisión generado por IA para resolver un cuadro clínico de síntomas inespecíficos que ha resultado inconcluso para los especialistas humanos?"],[1,"¿Validaría una recomendación clínica generada por IA que no ofrece una explicación causal clara (caja negra), aunque sus datos estadísticos indiquen una alta fiabilidad científica?"],[2,"¿Implementaría una pauta personalizada generada por IA para un caso complejo, si su equipo clínico está convencido?",1],[2,"¿Implementaría una pauta personalizada generada por IA para un caso complejo, si su equipo clínico es escéptico?"],[3,"¿Autorizaría que un sistema autónomo (como un robot o algoritmo) ajuste dosis de medicación en pacientes basándose en variables ambientales y clínicas, sin requerir su validación manual previa?"],[4,"¿Prescribiría una intervención innovadora basada en análisis genómicos de IA si esta se desvía de los protocolos clínicos estándar aprobados actualmente?"],[5,"¿Indicaría un tratamiento invasivo y agresivo recomendado por la IA en un paciente asintomático, basándose exclusivamente en una detección algorítmica de riesgo futuro?"],[6,"¿Se basaría en la predicción de un algoritmo de IA para determinar la limitación del esfuerzo terapéutico (paliativos) en una enfermedad rara con pronóstico vital incierto?"]];
+  const CIT=[[0,"¿Confiaría en un diagnóstico realizado por una IA que identifica su enfermedad con alta precisión cuando sus médicos no han logrado encontrar una respuesta clara a sus síntomas?"],[1,"¿Aceptaría un tratamiento propuesto por una IA si su médico no puede explicarle con claridad por qué la máquina lo ha elegido (caja negra)?"],[2,"¿Mantendría su confianza en una intervención (ej. cirugía) recomendada por la IA si su equipo médico expresa dudas o reservas sobre dicha recomendación?"],[3,"¿Se sentiría seguro/a utilizando un dispositivo de IA que monitoriza y ajusta automáticamente su medicación diaria sin que el médico revise cada cambio?"],[4,"¿Estaría dispuesto/a a recibir un tratamiento experimental personalizado recomendado por una IA que es diferente a los tratamientos tradicionales habituales?"],[5,"¿Aceptaría someterse a un tratamiento agresivo preventivo si una IA lo recomienda al detectar una enfermedad rara, aunque usted se sienta perfectamente sano/a?"],[6,"¿Aceptaría la recomendación de una IA de pasar a cuidados paliativos (solo control de síntomas) si la máquina predice que su enfermedad ya no tiene cura posible?"]];
+  const LAB=["Muy improbable","Improbable","Probable","Muy probable"];let role="pro",items=PRO,ans=[],i=0;
+  function steps(){const s=$("#itSteps");s.innerHTML="";items.forEach((_,k)=>{const e=document.createElement("i");e.className=k<ans.length?"done":(k===i?"cur":"");s.appendChild(e);});}
+  function chart(){const svg=$("#itChart");svg.innerHTML="";const x0=212,x1=424;
+    [1,2,3,4].forEach(t=>{const x=x0+(t-1)/3*(x1-x0);el("line",{x1:x,x2:x,y1:8,y2:296,stroke:C.line},svg);el("text",{x,y:316,"font-size":12.5,fill:C.soft,"text-anchor":"middle"},svg,t);});
+    items.forEach((it,k)=>{const y=24+k*(272/(items.length-1||1))*.98,lab=DIMS[it[0]]+(role==="pro"&&it[0]===2?(it[2]?", a favor":", en contra"):"");
+      el("text",{x:x0-10,y:y+5,"font-size":13,"text-anchor":"end",fill:k<ans.length?C.ink:C.soft},svg,lab);
+      if(k<ans.length){const x=x0+(ans[k]-1)/3*(x1-x0);el("line",{x1:x0,x2:x,y1:y,y2:y,stroke:C.granate,"stroke-width":5,"stroke-linecap":"round"},svg);el("circle",{cx:x,cy:y,r:8,fill:C.granate,stroke:"#fff","stroke-width":1.5},svg);}});}
+  function done(){const v=DIMS.map((_,d)=>{const ks=items.map((it,k)=>[it,k]).filter(p=>p[0][0]===d&&!p[0][2]);return ans[ks[0][1]];});window.CONF_ME={role,v};
+    $("#itText").innerHTML="<b>Perfil completo.</b><br>En la escala final cada dimensión tendrá varios ítems y una clave de puntuación validada. Tu perfil aparecerá como un punto en el mapa UMAP de la demo siguiente.";
+    [...$("#itScale").children].forEach(b=>b.disabled=true);$("#itMsg").textContent="1 muy improbable, 4 muy probable. Respuestas directas, sin invertir.";}
+  function render(){steps();chart();if(i>=items.length){done();return;}$("#itText").textContent=items[i][1];[...$("#itScale").children].forEach(b=>b.disabled=false);$("#itMsg").textContent="Ítem "+(i+1)+" de "+items.length+". Indica la probabilidad de que actuaras así.";}
+  function reset(r){role=r;items=r==="pro"?PRO:CIT;ans=[];i=0;window.CONF_ME=null;$("#itPro").setAttribute("aria-pressed",r==="pro");$("#itCit").setAttribute("aria-pressed",r!=="pro");render();}
+  LAB.forEach((l,k)=>{const b=document.createElement("button");b.innerHTML=(k+1)+"<br><span style='font-size:13.5px;font-weight:400'>"+l+"</span>";b.style.padding="8px 0";b.onclick=()=>{if(i>=items.length)return;ans.push(k+1);i++;render();};$("#itScale").appendChild(b);});
+  $("#itPro").onclick=()=>reset("pro");$("#itCit").onclick=()=>reset("cit");
+  $("#itAuto").onclick=()=>{const ex=role==="pro"?[4,2,4,1,1,3,1,2]:[4,2,1,2,3,1,3];ans=ex.slice(0,items.length);i=items.length;render();};
+  reset("pro");})();
+
+/* ---------- UMAP en el navegador con datos simulados ---------- */
+(function(){
+  const PROF=[{name:"Confianza con respaldo humano",c:"#2f6db5",mu:[3.4,1.7,1.5,1.5,2.7,1.7,2.4]},{name:"Confianza amplia",c:"#c98a00",mu:[3.6,3.1,2.8,3.1,3.3,2.7,3.0]},{name:"Reticencia general",c:"#5f6368",mu:[1.9,1.3,1.2,1.3,1.6,1.2,1.4]},{name:"Confianza en el resultado",c:"#d0312d",mu:[3.5,3.2,2.9,1.6,1.5,1.2,1.0]}];
+  const MIX=[[.40,.15,.20,.25],[.30,.25,.30,.15]],GRP=["Profesional sanitario","Paciente"],GC=["#2f6db5","#c98a00"];
+  const cv=$("#umCv"),g=cv.getContext("2d"),W=cv.width,H=cv.height,PAD=56;
+  let P=[],emb=null,umap=null,raf=null,ep=0,nEp=0,seed=7,box=null,hover=-1,scr=[],ran=false;
+  function simulate(){const r=rng(2027),ga=()=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);};P=[];
+    for(let gi=0;gi<2;gi++)for(let n=0;n<180;n++){let u=r(),k=0;while(u>MIX[gi][k]&&k<3){u-=MIX[gi][k];k++;}
+      const sh=ga()*.38,x=[],dm=[];PROF[k].mu.forEach(m=>{const t=m+sh+ga()*.5;let s=0;for(let j=0;j<3;j++){const it=Math.max(1,Math.min(4,Math.round(t+ga()*.6)));x.push(it);s+=it;}dm.push(s/3);});
+      P.push({grp:gi,prof:k,x,dm,tot:dm.reduce((a,b)=>a+b,0)});}}
+  function withMe(){const me=window.CONF_ME;const A=P.slice();if(me&&me.v.every(v=>v>=1)){const x=[];me.v.forEach(v=>{x.push(v,v,v);});A.push({me:true,grp:me.role==="pro"?0:1,prof:-1,x,dm:me.v.slice(),tot:me.v.reduce((a,b)=>a+b,0)});}return A;}
+  let A=[];
+  function seq(t){t=Math.max(0,Math.min(1,t));const a=[232,240,250],b=[15,61,145];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")";}
+  const seqMode=()=>!['prof','grp'].includes($("#umColor").value);
+  function color(p){const m=$("#umColor").value;if(m==="prof")return p.prof<0?C.ink:PROF[p.prof].c;if(m==="grp")return GC[p.grp];if(m==="tot")return seq((p.tot-7)/21);return seq((p.dm[+m]-1)/3);}
+  function legend(){const m=$("#umColor").value,L=$("#umLegend");const sw=(c,t)=>"<span><i class='sw' style='background:"+c+"'></i>"+t+"</span>";
+    if(m==="prof")L.innerHTML=PROF.map(p=>sw(p.c,p.name)).join("")+"<span class='note'>perfiles hipotéticos</span>";
+    else if(m==="grp")L.innerHTML=GRP.map((t,i)=>sw(GC[i],t)).join("");
+    else L.innerHTML="<span>"+(m==="tot"?"7":"1")+"</span><span style='display:inline-block;width:180px;height:12px;border-radius:6px;background:linear-gradient(90deg,"+seq(0)+","+seq(1)+")'></span><span>"+(m==="tot"?"28, puntuación total":"4, "+DIMS[+m])+"</span>";}
+  function draw(){g.clearRect(0,0,W,H);if(!emb)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;emb.forEach(e=>{x0=Math.min(x0,e[0]);x1=Math.max(x1,e[0]);y0=Math.min(y0,e[1]);y1=Math.max(y1,e[1]);});
+    const nb=[x0,x1,y0,y1];box=box?box.map((v,i)=>v+(nb[i]-v)*.25):nb;const sx=(W-2*PAD)/(box[1]-box[0]||1),sy=(H-2*PAD)/(box[3]-box[2]||1);
+    scr=emb.map(e=>[PAD+(e[0]-box[0])*sx,H-PAD-(e[1]-box[2])*sy]);
+    A.forEach((p,i)=>{if(p.me)return;g.globalAlpha=.82;g.fillStyle=color(p);g.beginPath();if(p.grp)g.rect(scr[i][0]-8,scr[i][1]-8,16,16);else g.arc(scr[i][0],scr[i][1],9,0,7);g.fill();g.globalAlpha=1;g.lineWidth=1.5;g.strokeStyle=seqMode()?"#8a94a3":"#fff";g.stroke();});
+    A.forEach((p,i)=>{if(!p.me)return;g.fillStyle="#fff";g.strokeStyle=C.ink;g.lineWidth=6;g.beginPath();g.arc(scr[i][0],scr[i][1],17,0,7);g.fill();g.stroke();g.fillStyle=C.ink;g.font="600 30px 'Red Hat Text',sans-serif";g.fillText("Tú",scr[i][0]+26,scr[i][1]+10);});
+    if(hover>=0&&scr[hover]){g.strokeStyle=C.ink;g.lineWidth=4;g.beginPath();g.arc(scr[hover][0],scr[hover][1],15,0,7);g.stroke();}
+    g.fillStyle=C.soft;g.font="26px 'Red Hat Text',sans-serif";g.fillText(ran?("Época "+ep+" de "+nEp):"Posiciones iniciales al azar",20,H-18);}
+  function profile(i){const svg=$("#umProf");svg.innerHTML="";const p=i>=0?A[i]:null;
+    el("text",{x:0,y:13,"font-size":13.5,"font-weight":600,fill:C.ink},svg,p?(p.me?"Tu perfil":GRP[p.grp]+" simulado")+" · total "+es(p.tot,1):"Pasa el cursor por un punto del mapa");
+    DIMS.forEach((d,k)=>{const y=34+k*19.5;el("text",{x:168,y:y+4,"font-size":12.5,"text-anchor":"end",fill:C.soft},svg,d);el("rect",{x:176,y:y-6,width:214,height:11,fill:"#fff",stroke:C.line,rx:2},svg);if(p)el("rect",{x:176,y:y-6,width:214*(p.dm[k]-1)/3+2,height:11,fill:p.prof<0?C.ink:PROF[p.prof].c,rx:2},svg);});}
+  function tick(){for(let k=0;k<4&&ep<nEp;k++){umap.step();ep++;}emb=umap.getEmbedding();draw();if(ep<nEp)raf=requestAnimationFrame(tick);else{raf=null;$("#umRun").disabled=false;msg();}}
+  function msg(){const m=$("#umColor").value;$("#umMsg").textContent=!ran?"360 respondientes simulados, 7 dimensiones y 3 ítems por dimensión. Círculos, profesionales. Cuadrados, pacientes.":
+    m==="tot"?"Dos grupos con una puntuación total parecida ocupan zonas distintas del mapa. La suma no distingue sus perfiles.":
+    m==="prof"?"Cada grupo reúne a personas con un patrón de respuestas parecido. Cambia la semilla o los parámetros y observa qué se conserva.":
+    m==="grp"?"Profesionales y pacientes se reparten entre los mismos patrones en proporciones distintas.":"Una sola dimensión separa unos grupos y deja otros mezclados.";}
+  function init(){A=withMe();const r=rng(seed+99);emb=A.map(()=>[r()*20-10,r()*20-10]);box=null;ran=false;ep=0;hover=-1;draw();profile(-1);legend();msg();}
+  function run(){if(raf)cancelAnimationFrame(raf);A=withMe();hover=-1;profile(-1);
+    if(typeof UMAP==="undefined"){$("#umMsg").textContent="No se ha cargado la biblioteca UMAP (assets/vendor/umap-js.min.js).";return;}
+    umap=new UMAP.UMAP({nNeighbors:+$("#umNN").value,minDist:+$("#umMD").value,nComponents:2,random:rng(seed)});nEp=umap.initializeFit(A.map(p=>p.x));ep=0;box=null;ran=true;$("#umRun").disabled=true;$("#umMsg").textContent="Optimizando la disposición.";tick();}
+  const lab=()=>{$("#umNNv").textContent=$("#umNN").value;$("#umMDv").textContent=es(+$("#umMD").value,2);};
+  [["prof","Perfil simulado"],["grp","Colectivo"],["tot","Puntuación total"]].concat(DIMS.map((d,i)=>[String(i),d])).forEach(o=>{const e=document.createElement("option");e.value=o[0];e.textContent=o[1];$("#umColor").appendChild(e);});
+  $("#umRun").onclick=run;$("#umSeed").onclick=()=>{seed++;run();};$("#umNN").oninput=lab;$("#umMD").oninput=lab;$("#umNN").onchange=()=>{if(ran)run();};$("#umMD").onchange=()=>{if(ran)run();};
+  $("#umColor").onchange=()=>{legend();draw();msg();};
+  cv.addEventListener("mousemove",e=>{if(!scr.length)return;const b=cv.getBoundingClientRect(),mx=(e.clientX-b.left)/b.width*W,my=(e.clientY-b.top)/b.height*H;let best=-1,bd=900;scr.forEach((s,i)=>{const d=(s[0]-mx)**2+(s[1]-my)**2;if(d<bd){bd=d;best=i;}});if(best!==hover){hover=best;profile(best);if(!raf)draw();}});
+  cv.addEventListener("mouseleave",()=>{hover=-1;if(!raf)draw();});
+  simulate();lab();init();
+  document.addEventListener("slide",e=>{if(e.detail==="s-umap"&&!ran)init();});
+})();
+
+show((parseInt(location.hash.slice(1))||1)-1,location.hash.length>1);
+</script>
+</body>
+</html>
