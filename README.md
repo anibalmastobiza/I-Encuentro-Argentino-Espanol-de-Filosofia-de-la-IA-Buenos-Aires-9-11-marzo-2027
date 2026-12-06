@@ -8,7 +8,7 @@ Aníbal Astobiza (Universidad de Granada) y Ramón Ortega Lozano (Universidad Po
 
 1. Crea un repositorio y sube el contenido de esta carpeta (`index.html`, `assets/`, `.nojekyll` y este archivo) a la raíz de la rama `main`.
 2. En el repositorio abre Settings y luego Pages. En "Build and deployment" elige "Deploy from a branch", rama `main`, carpeta `/ (root)`.
-3. En un minuto la charla estará en `https://<usuario>.github.io/<repositorio>/`.
+3. En un minuto la charla estará en `https://anibalmastobiza.github.io/I-Encuentro-Argentino-Espanol-de-Filosofia-de-la-IA-Buenos-Aires-9-11-marzo-2027/`.
 
 Es una sola página estática. No necesita compilación ni conexión una vez cargada, así que también funciona desde una copia local abriendo `index.html`.
 
